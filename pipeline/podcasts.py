@@ -31,7 +31,12 @@ Source material:
 
 def _text_to_speech(text: str) -> bytes:
     """Send text to ElevenLabs TTS API and return MP3 bytes."""
-    api_key = os.environ.get("ELEVENLABS_API_KEY", "")
+    api_key = os.environ.get("ELEVENLABS_API_KEY", "").strip()
+    if not api_key:
+        raise RuntimeError(
+            "ELEVENLABS_API_KEY environment variable is not set. "
+            "Add it as a secret in your HF Space Settings."
+        )
     voice_id = os.environ.get("ELEVENLABS_VOICE_ID", "21m00Tcm4TlvDq8ikWAM")
 
     url = f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}"
@@ -47,7 +52,7 @@ def _text_to_speech(text: str) -> bytes:
             "similarity_boost": 0.75,
         },
     }
-    response = requests.post(url, json=payload, headers=headers)
+    response = requests.post(url, json=payload, headers=headers, timeout=120)
     response.raise_for_status()
     return response.content
 

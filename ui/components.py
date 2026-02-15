@@ -290,19 +290,28 @@ def build_ui(storage: StorageService, embedding_model, llm) -> gr.Blocks:
         def on_create_notebook(name, profile: gr.OAuthProfile | None):
             username = _get_username(profile)
             if not username:
-                return gr.update(), None, [], []
+                return gr.update(), None, [], [], [], [], [], None, "", "", ""
             name = (name or "").strip()
             if not name:
                 existing = storage.list_notebooks(username)
                 name = f"Notebook {len(existing) + 1}"
             nb = storage.create_notebook(username, name)
             choices = _notebook_choices(username)
-            return gr.update(choices=choices, value=nb.id), nb.id, [], []
+            return (
+                gr.update(choices=choices, value=nb.id), nb.id,
+                [], [], [], [], [], None,
+                "", "", "",
+            )
 
         create_nb_btn.click(
             on_create_notebook,
             inputs=[new_nb_name],
-            outputs=[notebook_dd, active_nb_id, source_list, chatbot],
+            outputs=[
+                notebook_dd, active_nb_id,
+                source_list, chatbot,
+                report_list, quiz_list, podcast_list, podcast_audio,
+                report_content, quiz_content, podcast_content,
+            ],
         )
 
         def on_select_notebook(nb_id, profile: gr.OAuthProfile | None):
@@ -348,16 +357,25 @@ def build_ui(storage: StorageService, embedding_model, llm) -> gr.Blocks:
         def on_delete_notebook(nb_id, profile: gr.OAuthProfile | None):
             username = _get_username(profile)
             if not username or not nb_id:
-                return gr.update(), None, [], []
+                return gr.update(), None, [], [], [], [], [], None, "", "", ""
             storage.delete_notebook(username, nb_id)
             choices = _notebook_choices(username)
             new_id = choices[0][1] if choices else None
-            return gr.update(choices=choices, value=new_id), new_id, [], []
+            return (
+                gr.update(choices=choices, value=new_id), new_id,
+                [], [], [], [], [], None,
+                "", "", "",
+            )
 
         delete_btn.click(
             on_delete_notebook,
             inputs=[active_nb_id],
-            outputs=[notebook_dd, active_nb_id, source_list, chatbot],
+            outputs=[
+                notebook_dd, active_nb_id,
+                source_list, chatbot,
+                report_list, quiz_list, podcast_list, podcast_audio,
+                report_content, quiz_content, podcast_content,
+            ],
         )
 
         # ---- File upload ----

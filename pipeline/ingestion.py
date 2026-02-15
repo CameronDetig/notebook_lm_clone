@@ -8,6 +8,7 @@ and stores it in the notebook's ChromaDB index.
 import io
 import os
 from pathlib import Path
+from urllib.parse import urlparse
 
 import chromadb
 import requests
@@ -69,7 +70,10 @@ def extract_txt(file_bytes: bytes) -> list[dict]:
 def extract_url(url: str) -> list[dict]:
     """Fetch URL, extract readable text. Returns list with single entry."""
     try:
-        resp = requests.get(url, timeout=15)
+        resp = requests.get(
+            url, timeout=15,
+            headers={"User-Agent": "NotebookLM-Clone/1.0"},
+        )
         resp.raise_for_status()
         html = resp.text
 
@@ -237,7 +241,6 @@ def ingest_url(
             return {"status": "error", "message": f"Could not extract text from {url}"}
 
         # Derive a source name from the URL
-        from urllib.parse import urlparse
         parsed = urlparse(url)
         source_name = parsed.netloc + parsed.path.rstrip("/")
         source_name = source_name.replace("/", "_")
