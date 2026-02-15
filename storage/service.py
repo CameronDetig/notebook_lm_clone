@@ -296,3 +296,12 @@ class StorageService:
         return self._safe_resolve(
             username, "notebooks", notebook_id, "artifacts", kind, filename
         )
+
+    def read_artifact(
+        self, username: str, notebook_id: str, kind: str, filename: str
+    ) -> str | None:
+        """Read and return the text content of an artifact, or None if missing."""
+        path = self.get_artifact_path(username, notebook_id, kind, filename)
+        if not path.exists():
+            return None
+        return path.read_text(encoding="utf-8")

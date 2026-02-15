@@ -4,9 +4,6 @@ Quiz artifact generation (spec 07).
 Generates a quiz with multiple choice, short answer, and answer key.
 """
 
-import uuid
-from datetime import datetime, timezone
-
 from langchain_core.messages import HumanMessage, SystemMessage
 
 from pipeline._retrieval import retrieve_context
@@ -60,9 +57,16 @@ def generate_quiz(
         response = llm.invoke(messages)
         content = response.content
 
-        ts = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
-        uid = uuid.uuid4().hex[:6]
-        filename = f"{ts}_{uid}_quiz.md"
+        # Generate sequential filename
+        existing = storage.list_artifacts(username, notebook_id, "quizzes")
+        n = 1
+        for f in existing:
+            if f.startswith("quiz_") and f.endswith(".md"):
+                try:
+                    n = max(n, int(f[len("quiz_"):-len(".md")]) + 1)
+                except ValueError:
+                    pass
+        filename = f"quiz_{n}.md"
 
         storage.save_artifact(username, notebook_id, "quizzes", filename, content)
 

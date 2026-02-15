@@ -6,6 +6,7 @@ the user's question, and parses the response for citations.
 """
 
 import json
+import re
 from datetime import datetime, timezone
 
 import chromadb
@@ -22,12 +23,8 @@ from storage.service import StorageService
 _SYSTEM_PROMPT = """You are a helpful research assistant. Answer the user's question using ONLY \
 the provided source excerpts. If the sources do not contain enough information, say so.
 
-For every claim in your answer, cite the source using this format:
-[Source: <source_name>, <loc>]
-
-After your answer, provide a structured citations list in this exact JSON \
-format on its own line starting with "CITATIONS:":
-CITATIONS: [{{"source_name": "...", "source_type": "...", "loc": "...", "snippet": "..."}}]
+Cite sources using numbered references like [1] or [2, 3] that correspond to the \
+source numbers below.
 
 Source excerpts:
 ---
@@ -37,18 +34,15 @@ Source excerpts:
 
 def _format_context(documents: list[str], metadatas: list[dict]) -> str:
     parts = []
-    for doc, meta in zip(documents, metadatas):
-        header = (
-            f"[Source: {meta.get('source_name', '?')} | "
-            f"Type: {meta.get('source_type', '?')} | "
-            f"Location: {meta.get('loc', '?')}]"
-        )
-        parts.append(f"{header}\n{doc}")
+    for i, (doc, meta) in enumerate(zip(documents, metadatas), 1):
+        source = meta.get("source_name", "?")
+        loc = meta.get("loc", "?")
+        parts.append(f"[{i}] {source} — {loc}\n{doc}")
     return "\n\n".join(parts)
 
 
 # ---------------------------------------------------------------------------
-# Response parsing
+# Response parsing (kept for backward compatibility with tests)
 # ---------------------------------------------------------------------------
 
 def parse_llm_response(raw: str) -> tuple[str, list[dict]]:
@@ -90,7 +84,7 @@ def chat(
 ) -> dict:
     """
     Run the full RAG chat pipeline.
-    Returns {"answer": "...", "citations": [...]}
+    Returns {"answer": "...", "chunks": [...]}
     or {"status": "error", "message": "..."}.
     """
     try:
@@ -111,9 +105,9 @@ def chat(
                 "role": "user", "content": user_message, "timestamp": now,
             })
             storage.append_chat_message(username, notebook_id, {
-                "role": "assistant", "content": answer, "citations": [], "timestamp": now,
+                "role": "assistant", "content": answer, "chunks": [], "timestamp": now,
             })
-            return {"answer": answer, "citations": []}
+            return {"answer": answer, "chunks": []}
 
         # Embed the question
         query_embedding = embedding_model.encode([user_message])[0]
@@ -127,6 +121,16 @@ def chat(
 
         documents = results["documents"][0]
         metadatas = results["metadatas"][0]
+
+        # Build numbered chunks list for the response
+        chunks = []
+        for i, (doc, meta) in enumerate(zip(documents, metadatas), 1):
+            chunks.append({
+                "id": i,
+                "source_name": meta.get("source_name", "?"),
+                "loc": meta.get("loc", "?"),
+                "text": doc,
+            })
 
         # Build context
         context = _format_context(documents, metadatas)
@@ -146,10 +150,17 @@ def chat(
 
         # Call LLM
         response = llm.invoke(messages)
-        raw_content = response.content
+        answer = response.content.strip()
 
-        # Parse response
-        answer, citations = parse_llm_response(raw_content)
+        # Filter to only chunks actually cited in the answer — handles
+        # [1], [2, 3], [1, 2, 3] etc.
+        cited_ids = set()
+        for m in re.finditer(r'\[([\d,\s]+)\]', answer):
+            for num in m.group(1).split(","):
+                num = num.strip()
+                if num.isdigit():
+                    cited_ids.add(int(num))
+        cited_chunks = [c for c in chunks if c["id"] in cited_ids]
 
         # Persist messages
         now = datetime.now(timezone.utc).isoformat()
@@ -157,10 +168,10 @@ def chat(
             "role": "user", "content": user_message, "timestamp": now,
         })
         storage.append_chat_message(username, notebook_id, {
-            "role": "assistant", "content": answer, "citations": citations, "timestamp": now,
+            "role": "assistant", "content": answer, "chunks": cited_chunks, "timestamp": now,
         })
 
-        return {"answer": answer, "citations": citations}
+        return {"answer": answer, "chunks": cited_chunks}
 
     except Exception as e:
         return {"status": "error", "message": f"Chat error: {e}"}

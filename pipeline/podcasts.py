@@ -5,8 +5,7 @@ Generates a podcast script and synthesizes audio via ElevenLabs TTS.
 """
 
 import os
-import uuid
-from datetime import datetime, timezone
+import re
 
 import requests
 from langchain_core.messages import HumanMessage, SystemMessage
@@ -42,7 +41,7 @@ def _text_to_speech(text: str) -> bytes:
     }
     payload = {
         "text": text,
-        "model_id": "eleven_monolingual_v1",
+        "model_id": "eleven_flash_v2_5",
         "voice_settings": {
             "stability": 0.5,
             "similarity_boost": 0.75,
@@ -89,10 +88,15 @@ def generate_podcast(
         response = llm.invoke(messages)
         script = response.content
 
-        ts = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
-        uid = uuid.uuid4().hex[:6]
-        script_filename = f"{ts}_{uid}_podcast.md"
-        audio_filename = f"{ts}_{uid}_podcast.mp3"
+        # Generate sequential filenames
+        existing = storage.list_artifacts(username, notebook_id, "podcasts")
+        n = 1
+        for f in existing:
+            match = re.search(r'podcast_(\d+)_', f)
+            if match:
+                n = max(n, int(match.group(1)) + 1)
+        script_filename = f"podcast_{n}_transcript.md"
+        audio_filename = f"podcast_{n}_audio.mp3"
 
         # Always save the script first
         storage.save_artifact(username, notebook_id, "podcasts", script_filename, script)

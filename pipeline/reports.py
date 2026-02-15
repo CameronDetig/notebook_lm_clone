@@ -4,9 +4,6 @@ Report artifact generation (spec 06).
 Generates a structured summary / study guide from the notebook's sources.
 """
 
-import uuid
-from datetime import datetime, timezone
-
 from langchain_core.messages import HumanMessage, SystemMessage
 
 from pipeline._retrieval import retrieve_context
@@ -57,10 +54,16 @@ def generate_report(
         response = llm.invoke(messages)
         content = response.content
 
-        # Generate unique filename
-        ts = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
-        uid = uuid.uuid4().hex[:6]
-        filename = f"{ts}_{uid}_report.md"
+        # Generate sequential filename
+        existing = storage.list_artifacts(username, notebook_id, "reports")
+        n = 1
+        for f in existing:
+            if f.startswith("report_") and f.endswith(".md"):
+                try:
+                    n = max(n, int(f[len("report_"):-len(".md")]) + 1)
+                except ValueError:
+                    pass
+        filename = f"report_{n}.md"
 
         storage.save_artifact(username, notebook_id, "reports", filename, content)
 
