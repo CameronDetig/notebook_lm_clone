@@ -36,7 +36,7 @@ def retrieve_context(
 
     query_embedding = embedding_model.encode([query])[0]
     results = collection.query(
-        query_embeddings=[list(query_embedding)],
+        query_embeddings=[query_embedding.tolist()],
         n_results=min(top_k, count),
         include=["documents", "metadatas"],
     )

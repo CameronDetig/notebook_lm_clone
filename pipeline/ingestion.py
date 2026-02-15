@@ -150,7 +150,7 @@ def _chunk_and_store(
     collection.upsert(
         ids=all_ids,
         documents=all_chunks,
-        embeddings=[list(e) for e in embeddings],
+        embeddings=[e.tolist() for e in embeddings],
         metadatas=all_metadatas,
     )
 

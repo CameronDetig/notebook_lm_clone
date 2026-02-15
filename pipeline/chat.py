@@ -120,7 +120,7 @@ def chat(
 
         # Retrieve relevant chunks
         results = collection.query(
-            query_embeddings=[list(query_embedding)],
+            query_embeddings=[query_embedding.tolist()],
             n_results=min(top_k, count),
             include=["documents", "metadatas"],
         )
