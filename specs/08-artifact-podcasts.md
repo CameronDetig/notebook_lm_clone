@@ -6,7 +6,7 @@
 
 ## Status
 
-Draft
+Implemented — `pipeline/podcasts.py`, fully tested.
 
 ## Overview
 
@@ -184,16 +184,16 @@ def generate_podcast(
 
 ## Acceptance Criteria
 
-- [ ] Clicking "Generate Podcast" produces both a `.md` and `.mp3` file in
+- [x] Clicking "Generate Podcast" produces both a `.md` and `.mp3` file in
       `artifacts/podcasts/`.
-- [ ] The script reads as a natural, conversational monologue.
-- [ ] The `.mp3` file is playable audio.
-- [ ] Both files are downloadable from the UI.
-- [ ] An audio player widget is shown for playback.
-- [ ] If ElevenLabs fails, the script is still saved and a helpful error
+- [x] The script reads as a natural, conversational monologue.
+- [x] The `.mp3` file is playable audio.
+- [x] Both files are downloadable from the UI.
+- [x] An audio player widget is shown for playback.
+- [x] If ElevenLabs fails, the script is still saved and a helpful error
       message is shown.
-- [ ] Generating a podcast with no sources returns an error message.
-- [ ] Multiple podcasts can coexist in the same notebook.
+- [x] Generating a podcast with no sources returns an error message.
+- [x] Multiple podcasts can coexist in the same notebook.
 
 ## Open Questions
 

@@ -5,7 +5,7 @@
 
 ## Status
 
-Draft
+Implemented — all CRUD operations and data isolation verified via tests.
 
 ## Overview
 
@@ -136,15 +136,15 @@ def rename_notebook(username: str, notebook_id: str, new_name: str) -> None:
 
 ## Acceptance Criteria
 
-- [ ] A new user starts with an empty notebook list.
-- [ ] Creating a notebook adds an entry to `index.json` and creates the
+- [x] A new user starts with an empty notebook list.
+- [x] Creating a notebook adds an entry to `index.json` and creates the
       directory tree.
-- [ ] Deleting a notebook removes the entry and the entire directory.
-- [ ] Renaming a notebook changes the name in `index.json` without moving
+- [x] Deleting a notebook removes the entry and the entire directory.
+- [x] Renaming a notebook changes the name in `index.json` without moving
       files.
-- [ ] Two notebooks for the same user have completely separate Chroma
+- [x] Two notebooks for the same user have completely separate Chroma
       indexes, chat histories, and artifact folders.
-- [ ] Notebook IDs are UUIDs and are not reused after deletion.
+- [x] Notebook IDs are UUIDs and are not reused after deletion.
 
 ## Open Questions
 

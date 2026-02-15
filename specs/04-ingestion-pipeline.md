@@ -5,7 +5,7 @@
 
 ## Status
 
-Draft
+Implemented — `pipeline/ingestion.py`, fully tested.
 
 ## Overview
 
@@ -155,17 +155,17 @@ def ingest_url(
 
 ## Acceptance Criteria
 
-- [ ] A PDF upload produces chunks with `source_type=pdf` and `loc=page N`.
-- [ ] A PPTX upload produces chunks with `source_type=pptx` and `loc=slide N`.
-- [ ] A TXT upload produces chunks with `source_type=txt`.
-- [ ] A URL ingestion fetches the page, extracts text, and produces chunks
+- [x] A PDF upload produces chunks with `source_type=pdf` and `loc=page N`.
+- [x] A PPTX upload produces chunks with `source_type=pptx` and `loc=slide N`.
+- [x] A TXT upload produces chunks with `source_type=txt`.
+- [x] A URL ingestion fetches the page, extracts text, and produces chunks
       with `source_type=url` and `loc=<the URL>`.
-- [ ] Chunks are retrievable from ChromaDB by similarity query after
+- [x] Chunks are retrievable from ChromaDB by similarity query after
       ingestion.
-- [ ] The raw file is saved in `uploads/` and extracted text in `sources/`.
-- [ ] Chunk metadata includes `source_name`, `source_type`, and `loc`.
-- [ ] A corrupt/unreadable file returns an error dict, not an exception.
-- [ ] Re-uploading the same file overwrites its chunks (no duplicates).
+- [x] The raw file is saved in `uploads/` and extracted text in `sources/`.
+- [x] Chunk metadata includes `source_name`, `source_type`, and `loc`.
+- [x] A corrupt/unreadable file returns an error dict, not an exception.
+- [x] Re-uploading the same file overwrites its chunks (no duplicates).
 
 ## Open Questions
 

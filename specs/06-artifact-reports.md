@@ -5,7 +5,7 @@
 
 ## Status
 
-Draft
+Implemented — `pipeline/reports.py` + `pipeline/_retrieval.py`, fully tested.
 
 ## Overview
 
@@ -136,13 +136,13 @@ def generate_report(
 
 ## Acceptance Criteria
 
-- [ ] Clicking "Generate Report" produces a `.md` file in
+- [x] Clicking "Generate Report" produces a `.md` file in
       `artifacts/reports/`.
-- [ ] The report is structured with headings and sections.
-- [ ] The report includes citations referencing source names and locations.
-- [ ] The report is downloadable from the UI.
-- [ ] Generating a report with no sources returns an error message.
-- [ ] Multiple reports can coexist in the same notebook.
+- [x] The report is structured with headings and sections.
+- [x] The report includes citations referencing source names and locations.
+- [x] The report is downloadable from the UI.
+- [x] Generating a report with no sources returns an error message.
+- [x] Multiple reports can coexist in the same notebook.
 
 ## Open Questions
 

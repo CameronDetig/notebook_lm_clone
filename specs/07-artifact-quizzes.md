@@ -5,7 +5,7 @@
 
 ## Status
 
-Draft
+Implemented — `pipeline/quizzes.py`, fully tested.
 
 ## Overview
 
@@ -146,15 +146,15 @@ def generate_quiz(
 
 ## Acceptance Criteria
 
-- [ ] Clicking "Generate Quiz" produces a `.md` file in
+- [x] Clicking "Generate Quiz" produces a `.md` file in
       `artifacts/quizzes/`.
-- [ ] The quiz contains a multiple-choice section with the expected number
+- [x] The quiz contains a multiple-choice section with the expected number
       of questions.
-- [ ] The quiz contains a short-answer section.
-- [ ] The quiz contains an answer key with citations.
-- [ ] The quiz is downloadable from the UI.
-- [ ] Generating a quiz with no sources returns an error message.
-- [ ] Multiple quizzes can coexist in the same notebook.
+- [x] The quiz contains a short-answer section.
+- [x] The quiz contains an answer key with citations.
+- [x] The quiz is downloadable from the UI.
+- [x] Generating a quiz with no sources returns an error message.
+- [x] Multiple quizzes can coexist in the same notebook.
 
 ## Open Questions
 

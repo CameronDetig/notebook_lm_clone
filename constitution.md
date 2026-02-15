@@ -144,7 +144,8 @@ The following choices are **locked** for this project:
 
 | Layer              | Technology                                         |
 | ------------------ | -------------------------------------------------- |
-| Platform / UI      | Hugging Face Spaces + Gradio                       |
+| Python             | 3.11                                               |
+| Platform / UI      | Hugging Face Spaces + Gradio 5.x                   |
 | Auth               | Hugging Face OAuth                                 |
 | LLM orchestration  | LangChain (`langchain`, `langchain-groq`)          |
 | LLM provider       | Groq (`ChatGroq`)                                  |

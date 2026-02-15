@@ -5,7 +5,7 @@
 
 ## Status
 
-Draft
+Implemented — `pipeline/chat.py`, fully tested.
 
 ## Overview
 
@@ -164,15 +164,15 @@ def chat(
 
 ## Acceptance Criteria
 
-- [ ] A question about ingested content returns a relevant answer.
-- [ ] The answer includes inline citations in `[Source: ...]` format.
-- [ ] The response contains a parseable citations list.
-- [ ] Both user and assistant messages are appended to `messages.jsonl`.
-- [ ] Stored assistant messages include the citations array.
-- [ ] Returning to a notebook loads and displays prior chat history.
-- [ ] Asking a question with no ingested sources returns a message indicating
+- [x] A question about ingested content returns a relevant answer.
+- [x] The answer includes inline citations in `[Source: ...]` format.
+- [x] The response contains a parseable citations list.
+- [x] Both user and assistant messages are appended to `messages.jsonl`.
+- [x] Stored assistant messages include the citations array.
+- [x] Returning to a notebook loads and displays prior chat history.
+- [x] Asking a question with no ingested sources returns a message indicating
       no sources are available.
-- [ ] An LLM API failure (e.g., rate limit) returns a user-friendly error,
+- [x] An LLM API failure (e.g., rate limit) returns a user-friendly error,
       not a stack trace.
 
 ## Open Questions

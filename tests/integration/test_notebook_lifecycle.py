@@ -64,7 +64,7 @@ class TestNotebookLifecycle:
         storage.save_artifact(test_username, nb.id, "reports", "r.md", "report")
 
         chroma_dir = storage.get_chroma_dir(test_username, nb.id)
-        nb_dir = chroma_dir.parent.parent
+        nb_dir = chroma_dir.parent
 
         # Delete
         storage.delete_notebook(test_username, nb.id)

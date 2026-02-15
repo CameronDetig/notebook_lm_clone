@@ -57,7 +57,7 @@ class TestNotebookCRUD:
         """All subdirectories exist after creation."""
         storage.ensure_user_dir(test_username)
         nb = storage.create_notebook(test_username, "My Notebook")
-        nb_dir = storage.get_chroma_dir(test_username, nb.id).parent.parent
+        nb_dir = storage.get_chroma_dir(test_username, nb.id).parent
         for subdir in ["uploads", "sources", "chroma", "chat",
                         "artifacts/reports", "artifacts/quizzes", "artifacts/podcasts"]:
             assert (nb_dir / subdir).is_dir(), f"Missing: {subdir}"
@@ -85,10 +85,11 @@ class TestNotebookCRUD:
         storage.ensure_user_dir(test_username)
         nb = storage.create_notebook(test_username, "To Delete")
         chroma_dir = storage.get_chroma_dir(test_username, nb.id)
-        assert chroma_dir.parent.parent.exists()
+        nb_dir = chroma_dir.parent
+        assert nb_dir.exists()
 
         storage.delete_notebook(test_username, nb.id)
-        assert not chroma_dir.parent.parent.exists()
+        assert not nb_dir.exists()
 
     def test_delete_notebook_removes_from_index(self, storage, test_username):
         """Deleted notebook no longer appears in list."""

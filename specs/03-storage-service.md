@@ -5,7 +5,7 @@
 
 ## Status
 
-Draft
+Implemented — `storage/service.py` + `storage/exceptions.py`, fully tested.
 
 ## Overview
 
@@ -138,20 +138,20 @@ class PathTraversalError(StorageError): ...
 
 ## Acceptance Criteria
 
-- [ ] `ensure_user_dir` creates the directory tree on first call and is
+- [x] `ensure_user_dir` creates the directory tree on first call and is
       idempotent on subsequent calls.
-- [ ] `create_notebook` / `delete_notebook` / `rename_notebook` correctly
+- [x] `create_notebook` / `delete_notebook` / `rename_notebook` correctly
       modify `index.json` and the filesystem.
-- [ ] `save_upload` writes the file to the correct notebook's `uploads/`
+- [x] `save_upload` writes the file to the correct notebook's `uploads/`
       directory.
-- [ ] `get_chroma_dir` returns the correct path and creates the directory if
+- [x] `get_chroma_dir` returns the correct path and creates the directory if
       needed.
-- [ ] `append_chat_message` appends valid JSONL; `load_chat_history` reads
+- [x] `append_chat_message` appends valid JSONL; `load_chat_history` reads
       it back correctly.
-- [ ] `save_artifact` and `list_artifacts` work for all three artifact kinds.
-- [ ] Attempting to access `../` or another user's directory raises
+- [x] `save_artifact` and `list_artifacts` work for all three artifact kinds.
+- [x] Attempting to access `../` or another user's directory raises
       `PathTraversalError`.
-- [ ] `index.json` writes are atomic (write + rename pattern).
+- [x] `index.json` writes are atomic (write + rename pattern).
 
 ## Open Questions
 

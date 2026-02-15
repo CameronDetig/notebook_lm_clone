@@ -5,7 +5,7 @@
 
 ## Status
 
-Draft
+Implemented — storage layer (spec 03) + UI login flow (spec 09).
 
 ## Overview
 
@@ -79,16 +79,16 @@ def ensure_user_directory(username: str) -> Path:
 ## Dependencies
 
 - Hugging Face Spaces runtime (provides OAuth infrastructure)
-- Gradio >= 4.x (provides `gr.LoginButton`, `gr.OAuthProfile`)
+- Gradio 5.x (provides `gr.LoginButton`, `gr.OAuthProfile`)
 - Spec 03 (storage service) for directory creation
 
 ## Acceptance Criteria
 
-- [ ] Visiting the app without auth shows only a login button.
-- [ ] After HF OAuth login, the username is available in callbacks.
-- [ ] The user's data directory is created on first login.
-- [ ] A second login reuses the existing directory (no data loss).
-- [ ] The logged-in username is visible in the UI.
+- [x] Visiting the app without auth shows only a login button.
+- [x] After HF OAuth login, the username is available in callbacks.
+- [x] The user's data directory is created on first login.
+- [x] A second login reuses the existing directory (no data loss).
+- [x] The logged-in username is visible in the UI.
 
 ## Open Questions
 

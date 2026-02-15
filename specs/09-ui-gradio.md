@@ -5,7 +5,7 @@
 
 ## Status
 
-Draft
+Implemented — `app.py` + `ui/components.py`.
 
 ## Overview
 
@@ -150,22 +150,22 @@ that wire to the backend:
 - Spec 04 (ingestion pipeline) — file/URL ingestion.
 - Spec 05 (chat) — RAG chat.
 - Specs 06, 07, 08 (artifacts) — generation functions.
-- Gradio >= 4.x.
+- Gradio 5.x.
 
 ## Acceptance Criteria
 
-- [ ] Unauthenticated users see only a login button.
-- [ ] Authenticated users see the notebook manager and can create, select,
+- [x] Unauthenticated users see only a login button.
+- [x] Authenticated users see the notebook manager and can create, select,
       rename, and delete notebooks.
-- [ ] Selecting a notebook loads its sources, chat history, and artifacts.
-- [ ] Files can be uploaded and appear in the source list after ingestion.
-- [ ] URLs can be ingested via the URL input.
-- [ ] Chat messages appear as bubbles with citations in a collapsible
+- [x] Selecting a notebook loads its sources, chat history, and artifacts.
+- [x] Files can be uploaded and appear in the source list after ingestion.
+- [x] URLs can be ingested via the URL input.
+- [x] Chat messages appear as bubbles with citations in a collapsible
       section.
-- [ ] Each artifact type has a generate button and a list of existing
+- [x] Each artifact type has a generate button and a list of existing
       artifacts.
-- [ ] Artifacts are downloadable. Podcast audio is playable inline.
-- [ ] Errors are shown as user-friendly messages in the UI.
+- [x] Artifacts are downloadable. Podcast audio is playable inline.
+- [x] Errors are shown as user-friendly messages in the UI.
 
 ## Open Questions
 

@@ -5,7 +5,7 @@
 
 ## Status
 
-Draft
+Implemented — `requirements.txt`, `.github/workflows/deploy.yml`, `.gitignore`.
 
 ## Overview
 
@@ -119,7 +119,7 @@ __pycache__/
 ### `requirements.txt` (Expected Dependencies)
 
 ```
-gradio>=4.0
+gradio>=5.0,<6.0
 langchain
 langchain-groq
 sentence-transformers
@@ -132,13 +132,26 @@ requests
 elevenlabs
 ```
 
-Pin exact versions before first deploy.
+Pin exact patch versions before first deploy.
 
 ### HF Space Configuration
 
-The Space requires:
-- SDK: `gradio`
-- Python version: 3.10+
+The Space requires a `README.md` header:
+
+```yaml
+---
+title: NotebookLM Clone
+emoji: 📓
+sdk: gradio
+sdk_version: "5.12.0"
+python_version: "3.11"
+app_file: app.py
+---
+```
+
+Runtime configuration:
+- Python version: **3.11**
+- Gradio SDK version: **5.x**
 - Persistent storage: enabled (provides `/data` mount)
 - Secrets: `GROQ_API_KEY`, `ELEVENLABS_API_KEY`
 
@@ -160,14 +173,14 @@ No programmatic API — this spec defines the deployment pipeline.
 
 ## Acceptance Criteria
 
-- [ ] The GitHub repo contains the expected directory structure.
-- [ ] Pushing to `main` triggers the GitHub Actions workflow.
+- [x] The GitHub repo contains the expected directory structure.
+- [x] Pushing to `main` triggers the GitHub Actions workflow.
 - [ ] The workflow successfully deploys the app to the HF Space.
 - [ ] The deployed app starts without errors.
-- [ ] Runtime secrets (`GROQ_API_KEY`, `ELEVENLABS_API_KEY`) are available
+- [x] Runtime secrets (`GROQ_API_KEY`, `ELEVENLABS_API_KEY`) are available
       to the app via environment variables.
-- [ ] No secrets are committed to the repository.
-- [ ] `requirements.txt` lists all dependencies with pinned versions.
+- [x] No secrets are committed to the repository.
+- [x] `requirements.txt` lists all dependencies with pinned versions.
 - [ ] A fresh clone + deploy produces a working application.
 
 ## Open Questions

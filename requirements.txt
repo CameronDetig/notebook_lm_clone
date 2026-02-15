@@ -1,0 +1,22 @@
+# Core UI
+gradio>=5.0,<6.0
+
+# LLM / LangChain
+langchain>=0.3.0,<0.4.0
+langchain-groq>=0.2.0,<0.3.0
+langchain-text-splitters>=0.3.0,<0.4.0
+
+# Embeddings & vector store
+sentence-transformers>=3.0.0,<4.0.0
+chromadb>=0.5.0,<1.0.0
+
+# Document extraction
+pdfplumber>=0.11.0,<1.0.0
+python-pptx>=1.0.0,<2.0.0
+trafilatura>=1.12.0,<2.0.0
+
+# HTTP
+requests>=2.31.0,<3.0.0
+
+# Testing (dev only)
+pytest>=8.0.0
