@@ -1,0 +1,26 @@
+Introduction to Machine Learning
+
+Machine learning is a subset of artificial intelligence that focuses on building
+systems that learn from data. Instead of being explicitly programmed, these
+systems use algorithms to identify patterns and make decisions.
+
+Supervised Learning
+
+In supervised learning, the model is trained on labeled data. The algorithm
+learns a mapping from inputs to outputs based on example input-output pairs.
+Common algorithms include linear regression, decision trees, and neural networks.
+
+Unsupervised Learning
+
+Unsupervised learning works with unlabeled data. The goal is to find hidden
+patterns or intrinsic structures in the input data. Clustering and dimensionality
+reduction are common unsupervised techniques.
+
+Key Concepts
+
+Overfitting occurs when a model learns the training data too well, including
+noise and outliers, resulting in poor generalization to new data. Regularization
+techniques help prevent overfitting by adding constraints to the model.
+
+Cross-validation is a technique for assessing how well a model generalizes to
+an independent dataset. The most common form is k-fold cross-validation.
