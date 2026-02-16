@@ -31,7 +31,7 @@ Source material:
 
 def _text_to_speech(text: str) -> bytes:
     """Send text to ElevenLabs TTS API and return MP3 bytes."""
-    api_key = os.environ.get("ELEVENLABS_API_KEY", "").strip()
+    api_key = os.environ.get("ELEVENLABS_API_KEY", "").strip().strip("\"'")
     if not api_key:
         raise RuntimeError(
             "ELEVENLABS_API_KEY environment variable is not set. "
@@ -53,6 +53,12 @@ def _text_to_speech(text: str) -> bytes:
         },
     }
     response = requests.post(url, json=payload, headers=headers, timeout=120)
+    if response.status_code == 401:
+        raise RuntimeError(
+            f"ElevenLabs API returned 401 Unauthorized. "
+            f"Key starts with '{api_key[:4]}...' (len={len(api_key)}). "
+            f"Verify the key at elevenlabs.io/app/settings/api-keys."
+        )
     response.raise_for_status()
     return response.content
 
