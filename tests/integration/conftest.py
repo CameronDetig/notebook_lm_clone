@@ -1,7 +1,7 @@
 """
 Integration test fixtures.
 
-Uses real filesystem + real ChromaDB, but mocks external APIs (LLM, TTS).
+Uses real filesystem + real ChromaDB, but mocks external APIs (LLM, OpenAI TTS).
 """
 
 import pytest

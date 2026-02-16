@@ -232,7 +232,7 @@ def build_ui(storage: StorageService, embedding_model, llm) -> gr.Blocks:
                                     value="", label="Podcast Transcript",
                                 )
                                 podcast_audio = gr.Audio(label="Play Podcast", interactive=False)
-                                podcast_download = gr.File(label="Download Script", interactive=False)
+                                podcast_download = gr.File(label="Download File", interactive=False)
 
         # ==================================================================
         # Callbacks
@@ -256,6 +256,9 @@ def build_ui(storage: StorageService, embedding_model, llm) -> gr.Blocks:
                 )
             storage.ensure_user_dir(username)
             choices = _notebook_choices(username)
+            if not choices:
+                storage.create_notebook(username, "Notebook 1")
+                choices = _notebook_choices(username)
             first_id = choices[0][1] if choices else None
             sources = _format_sources(username, first_id) if first_id else []
             chat_hist = _format_chat(username, first_id) if first_id else []
@@ -383,9 +386,9 @@ def build_ui(storage: StorageService, embedding_model, llm) -> gr.Blocks:
         def on_file_upload(file_path, nb_id, profile: gr.OAuthProfile | None):
             username = _get_username(profile)
             if not username or not nb_id:
-                return "Please select a notebook first.", []
+                return "Please select a notebook first.", [], gr.update()
             if not file_path:
-                return "", []
+                return "", [], gr.update()
 
             filename = os.path.basename(file_path)
             with open(file_path, "rb") as f:
@@ -400,13 +403,14 @@ def build_ui(storage: StorageService, embedding_model, llm) -> gr.Blocks:
                     f"Ingested **{result['source_name']}** "
                     f"({result['num_chunks']} chunks)",
                     sources,
+                    None,
                 )
-            return f"Error: {result['message']}", sources
+            return f"Error: {result['message']}", sources, None
 
         file_upload.upload(
             on_file_upload,
             inputs=[file_upload, active_nb_id],
-            outputs=[upload_status, source_list],
+            outputs=[upload_status, source_list, file_upload],
         )
 
         # ---- URL ingestion ----
@@ -566,15 +570,12 @@ def build_ui(storage: StorageService, embedding_model, llm) -> gr.Blocks:
                 audio_path = str(storage.get_artifact_path(
                     username, nb_id, "podcasts", result["audio_filename"],
                 ))
-                script_path = str(storage.get_artifact_path(
-                    username, nb_id, "podcasts", result["script_filename"],
-                ))
                 transcript = storage.read_artifact(
                     username, nb_id, "podcasts", result["script_filename"],
                 ) or ""
                 return (
                     f"Podcast generated: **{result['script_filename']}**",
-                    rows, _collapse_transcript(transcript), audio_path, script_path,
+                    rows, _collapse_transcript(transcript), audio_path, audio_path,
                 )
             elif result["status"] == "partial":
                 script_path = str(storage.get_artifact_path(
@@ -604,7 +605,7 @@ def build_ui(storage: StorageService, embedding_model, llm) -> gr.Blocks:
                 username, nb_id, "podcasts", filename,
             ))
             if filename.endswith(".mp3"):
-                return "", path, None
+                return "", path, path
             transcript = storage.read_artifact(username, nb_id, "podcasts", filename) or ""
             return _collapse_transcript(transcript), None, path
 

@@ -203,21 +203,24 @@ def mock_embedding_model():
 
 
 # ---------------------------------------------------------------------------
-# Mock ElevenLabs TTS
+# Mock OpenAI TTS
 # ---------------------------------------------------------------------------
 
 @pytest.fixture
 def mock_tts(monkeypatch):
     """
-    Patch requests.post to simulate ElevenLabs TTS API.
+    Patch requests.post to simulate OpenAI TTS API.
     Returns fake MP3 bytes.
     """
     fake_mp3 = b"\xff\xfb\x90\x00" + b"\x00" * 1024  # minimal MP3-like header
 
     mock_response = MagicMock()
+    mock_response.ok = True
     mock_response.status_code = 200
+    mock_response.text = ""
     mock_response.content = fake_mp3
-    mock_response.raise_for_status.return_value = None
+
+    monkeypatch.setenv("OPENAI_API_KEY", "test-openai-key")
 
     import requests
     monkeypatch.setattr(requests, "post", MagicMock(return_value=mock_response))
@@ -227,13 +230,16 @@ def mock_tts(monkeypatch):
 @pytest.fixture
 def mock_tts_failure(monkeypatch):
     """
-    Patch requests.post to simulate ElevenLabs TTS API failure.
+    Patch requests.post to simulate OpenAI TTS API failure.
     """
-    import requests
+    monkeypatch.setenv("OPENAI_API_KEY", "test-openai-key")
 
     mock_response = MagicMock()
+    mock_response.ok = False
     mock_response.status_code = 429
-    mock_response.raise_for_status.side_effect = requests.HTTPError("Rate limit exceeded")
+    mock_response.text = "Rate limit exceeded"
+    mock_response.content = b""
 
+    import requests
     monkeypatch.setattr(requests, "post", MagicMock(return_value=mock_response))
     return mock_response

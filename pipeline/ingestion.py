@@ -7,6 +7,11 @@ and stores it in the notebook's ChromaDB index.
 
 import io
 import os
+import base64
+import re
+import zlib
+import zipfile
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -22,6 +27,59 @@ from storage.service import StorageService
 # Text extraction helpers
 # ---------------------------------------------------------------------------
 
+def _extract_pdf_fallback(file_bytes: bytes) -> list[dict]:
+    """
+    Lightweight PDF text extraction fallback when pdfplumber is unavailable.
+    Handles common ReportLab-style ASCII85 + Flate streams.
+    """
+    pages: list[dict] = []
+
+    def _decode_stream(data: bytes) -> bytes | None:
+        raw = data.strip(b"\r\n")
+        # Try raw zlib first.
+        try:
+            return zlib.decompress(raw)
+        except Exception:
+            pass
+
+        # Try ASCII85 (Adobe) + zlib (common in ReportLab PDFs).
+        try:
+            decoded = base64.a85decode(raw, adobe=True)
+            return zlib.decompress(decoded)
+        except Exception:
+            return None
+
+    def _clean_token(token: bytes) -> str:
+        txt = token.decode("latin-1", errors="ignore")
+        txt = txt.replace(r"\(", "(").replace(r"\)", ")").replace(r"\\", "\\")
+        return txt.strip()
+
+    for m in re.finditer(rb"stream\r?\n", file_bytes):
+        start = m.end()
+        end = file_bytes.find(b"endstream", start)
+        if end == -1:
+            continue
+
+        decoded = _decode_stream(file_bytes[start:end])
+        if not decoded:
+            continue
+
+        # Pull literal PDF text-show tokens "(... ) Tj"
+        tokens = re.findall(rb"\((.*?)\)\s*Tj", decoded)
+        lines = []
+        for t in tokens:
+            cleaned = _clean_token(t)
+            if cleaned:
+                lines.append(cleaned)
+        if lines:
+            pages.append({
+                "text": "\n".join(lines),
+                "loc": f"page {len(pages) + 1}",
+            })
+
+    return pages
+
+
 def extract_pdf(file_bytes: bytes) -> list[dict]:
     """Extract text from PDF bytes. Returns list of {text, loc} per page."""
     try:
@@ -32,9 +90,44 @@ def extract_pdf(file_bytes: bytes) -> list[dict]:
                 text = page.extract_text() or ""
                 if text.strip():
                     pages.append({"text": text, "loc": f"page {i + 1}"})
-        return pages
+        if pages:
+            return pages
+    except Exception:
+        pass
+    return _extract_pdf_fallback(file_bytes)
+
+
+def _extract_pptx_fallback(file_bytes: bytes) -> list[dict]:
+    """
+    Lightweight PPTX extraction fallback via zipped slide XML files.
+    """
+    slides: list[dict] = []
+    try:
+        with zipfile.ZipFile(io.BytesIO(file_bytes)) as zf:
+            names = [
+                n for n in zf.namelist()
+                if n.startswith("ppt/slides/slide") and n.endswith(".xml")
+            ]
+            def _slide_sort_key(name: str) -> tuple[int, str]:
+                match = re.search(r"slide(\d+)\.xml$", name)
+                if match:
+                    return (int(match.group(1)), name)
+                return (10**9, name)
+
+            names.sort(key=_slide_sort_key)
+
+            for i, name in enumerate(names, 1):
+                xml_bytes = zf.read(name)
+                root = ET.fromstring(xml_bytes)
+                texts = []
+                for node in root.iter():
+                    if node.tag.endswith("}t") and node.text and node.text.strip():
+                        texts.append(node.text.strip())
+                if texts:
+                    slides.append({"text": "\n".join(texts), "loc": f"slide {i}"})
     except Exception:
         return []
+    return slides
 
 
 def extract_pptx(file_bytes: bytes) -> list[dict]:
@@ -51,9 +144,11 @@ def extract_pptx(file_bytes: bytes) -> list[dict]:
             text = "\n".join(text_parts)
             if text.strip():
                 slides.append({"text": text, "loc": f"slide {i + 1}"})
-        return slides
+        if slides:
+            return slides
     except Exception:
-        return []
+        pass
+    return _extract_pptx_fallback(file_bytes)
 
 
 def extract_txt(file_bytes: bytes) -> list[dict]:
@@ -146,6 +241,10 @@ def _chunk_and_store(
         return 0
 
     embeddings = embedding_model.encode(all_chunks)
+    embedding_vectors = [
+        e.tolist() if hasattr(e, "tolist") else list(e)
+        for e in embeddings
+    ]
 
     client = chromadb.PersistentClient(path=str(chroma_dir))
     collection = client.get_or_create_collection("sources")
@@ -154,7 +253,7 @@ def _chunk_and_store(
     collection.upsert(
         ids=all_ids,
         documents=all_chunks,
-        embeddings=[e.tolist() for e in embeddings],
+        embeddings=embedding_vectors,
         metadatas=all_metadatas,
     )
 

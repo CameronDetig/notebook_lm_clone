@@ -23,7 +23,7 @@ A multi-user research notebook app inspired by Google's NotebookLM. Upload docum
 - **RAG chat** — ask questions and get cited answers from your sources
 - **Reports** — generate structured study guides / summaries
 - **Quizzes** — multiple choice + short answer with answer key
-- **Podcasts** — AI-generated script + ElevenLabs TTS audio
+- **Podcasts** — AI-generated script + OpenAI TTS audio
 
 ## Tech Stack
 
@@ -33,7 +33,7 @@ A multi-user research notebook app inspired by Google's NotebookLM. Upload docum
 | LLM | LangChain + Groq (Llama 3.3 70B) |
 | Embeddings | sentence-transformers (all-MiniLM-L6-v2) |
 | Vector store | ChromaDB |
-| TTS | ElevenLabs API |
+| TTS | OpenAI Audio API (TTS) |
 | Hosting | Hugging Face Spaces |
 
 ## Local Development
@@ -52,6 +52,7 @@ cp .env.example .env
 export DEV_USERNAME=localdev
 export DATA_DIR=./data/users
 export GROQ_API_KEY=your-key
+export OPENAI_API_KEY=your-key
 python app.py
 ```
 

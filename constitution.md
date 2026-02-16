@@ -133,7 +133,7 @@ A spec **may not** be implemented until all of its dependencies are at least
 
 - Ingestion errors (bad PDF, unreachable URL) surface a user-friendly message
   in the Gradio UI — they do not crash the app.
-- LLM/API failures (Groq rate limit, ElevenLabs quota) are caught and
+- LLM/API failures (Groq rate limit, OpenAI TTS quota) are caught and
   displayed as warnings, not stack traces.
 
 ---
@@ -151,7 +151,7 @@ The following choices are **locked** for this project:
 | LLM provider       | Groq (`ChatGroq`)                                  |
 | Embeddings         | `sentence-transformers/all-MiniLM-L6-v2`           |
 | Vector store       | ChromaDB (persistent, per-notebook)                |
-| TTS                | ElevenLabs API                                     |
+| TTS                | OpenAI Audio API (TTS)                             |
 | Persistent storage | HF Space `/data` mount                             |
 | CI/CD              | GitHub Actions → HF Space deploy                   |
 

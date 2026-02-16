@@ -4,7 +4,7 @@ End-to-end workflow tests (spans specs 01-09).
 These tests simulate complete user journeys through the application:
 upload documents → chat with RAG → generate artifacts.
 
-All external APIs (LLM, TTS) are mocked. Internal layers (storage,
+All external APIs (LLM, OpenAI TTS) are mocked. Internal layers (storage,
 ingestion, ChromaDB) are real.
 """
 

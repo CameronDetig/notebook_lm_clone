@@ -1,7 +1,7 @@
 """
 Podcast artifact generation (spec 08).
 
-Generates a podcast script and synthesizes audio via ElevenLabs TTS.
+Generates a podcast script and synthesizes audio via OpenAI TTS.
 """
 
 import os
@@ -19,7 +19,7 @@ conversational way. Using ONLY the provided source material, write a podcast scr
 Guidelines:
 - Write in a natural, spoken style (as if talking to a listener)
 - Cover the key topics and interesting points from the sources
-- Keep it concise — aim for about 500-800 words (roughly 3-5 minutes of speaking)
+- Keep it concise — aim for about 300-450 words (roughly 2-3 minutes of speaking)
 - Use transitions between topics
 - Do NOT include stage directions or speaker labels — write it as a continuous monologue
 
@@ -28,38 +28,54 @@ Source material:
 {context}
 ---"""
 
+_OPENAI_TTS_MAX_INPUT_CHARS = 4096
+
 
 def _text_to_speech(text: str) -> bytes:
-    """Send text to ElevenLabs TTS API and return MP3 bytes."""
-    api_key = os.environ.get("ELEVENLABS_API_KEY", "").strip().strip("\"'")
+    """Send text to OpenAI TTS API and return MP3 bytes."""
+    api_key = os.environ.get("OPENAI_API_KEY", "").strip().strip("\"'")
     if not api_key:
         raise RuntimeError(
-            "ELEVENLABS_API_KEY environment variable is not set. "
+            "OPENAI_API_KEY environment variable is not set. "
             "Add it as a secret in your HF Space Settings."
         )
-    voice_id = os.environ.get("ELEVENLABS_VOICE_ID", "21m00Tcm4TlvDq8ikWAM")
+    if len(text) > _OPENAI_TTS_MAX_INPUT_CHARS:
+        raise RuntimeError(
+            "Script is too long for OpenAI TTS input limit (4096 chars). "
+            "Try shortening the transcript prompt target."
+        )
 
-    url = f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}"
+    model = os.environ.get("OPENAI_TTS_MODEL", "gpt-4o-mini-tts").strip().strip("\"'")
+    voice = os.environ.get("OPENAI_TTS_VOICE", "alloy").strip().strip("\"'")
+    speed_raw = os.environ.get("OPENAI_TTS_SPEED", "1.0").strip().strip("\"'")
+    try:
+        speed = float(speed_raw)
+    except ValueError as e:
+        raise RuntimeError(
+            f"Invalid OPENAI_TTS_SPEED value: {speed_raw!r}. Must be numeric."
+        ) from e
+    instructions = os.environ.get("OPENAI_TTS_INSTRUCTIONS", "").strip()
+
+    url = "https://api.openai.com/v1/audio/speech"
     headers = {
-        "xi-api-key": api_key,
+        "Authorization": f"Bearer {api_key}",
         "Content-Type": "application/json",
     }
     payload = {
-        "text": text,
-        "model_id": "eleven_flash_v2_5",
-        "voice_settings": {
-            "stability": 0.5,
-            "similarity_boost": 0.75,
-        },
+        "model": model,
+        "voice": voice,
+        "input": text,
+        "response_format": "mp3",
+        "speed": speed,
     }
+    if instructions:
+        payload["instructions"] = instructions
+
     response = requests.post(url, json=payload, headers=headers, timeout=120)
-    if response.status_code == 401:
+    if not response.ok:
         raise RuntimeError(
-            f"ElevenLabs API returned 401 Unauthorized. "
-            f"Key starts with '{api_key[:4]}...' (len={len(api_key)}). "
-            f"Verify the key at elevenlabs.io/app/settings/api-keys."
+            f"OpenAI TTS API {response.status_code}: {response.text}"
         )
-    response.raise_for_status()
     return response.content
 
 

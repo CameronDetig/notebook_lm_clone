@@ -1,7 +1,7 @@
 """
 Integration tests for podcast artifact generation (spec 08).
 
-Uses real filesystem + ChromaDB. LLM and ElevenLabs TTS are mocked.
+Uses real filesystem + ChromaDB. LLM and OpenAI TTS are mocked.
 """
 
 import pytest
@@ -36,7 +36,7 @@ class TestPodcastGeneration:
         self, storage, test_username, mock_embedding_model, mock_llm_podcast,
         mock_tts_failure, notebook_with_sources,
     ):
-        """If ElevenLabs fails, the script .md should still be saved."""
+        """If TTS fails, the script .md should still be saved."""
         from pipeline.podcasts import generate_podcast
 
         nb, _ = notebook_with_sources

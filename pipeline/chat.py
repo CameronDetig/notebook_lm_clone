@@ -105,16 +105,21 @@ def chat(
                 "role": "user", "content": user_message, "timestamp": now,
             })
             storage.append_chat_message(username, notebook_id, {
-                "role": "assistant", "content": answer, "chunks": [], "timestamp": now,
+                "role": "assistant", "content": answer, "chunks": [], "citations": [], "timestamp": now,
             })
-            return {"answer": answer, "chunks": []}
+            return {"answer": answer, "chunks": [], "citations": []}
 
         # Embed the question
         query_embedding = embedding_model.encode([user_message])[0]
+        query_vector = (
+            query_embedding.tolist()
+            if hasattr(query_embedding, "tolist")
+            else list(query_embedding)
+        )
 
         # Retrieve relevant chunks
         results = collection.query(
-            query_embeddings=[query_embedding.tolist()],
+            query_embeddings=[query_vector],
             n_results=min(top_k, count),
             include=["documents", "metadatas"],
         )
@@ -150,7 +155,10 @@ def chat(
 
         # Call LLM
         response = llm.invoke(messages)
-        answer = response.content.strip()
+        raw_answer = response.content.strip()
+        answer, citations = parse_llm_response(raw_answer)
+        if not citations:
+            answer = raw_answer
 
         # Filter to only chunks actually cited in the answer — handles
         # [1], [2, 3], [1, 2, 3] etc.
@@ -168,10 +176,14 @@ def chat(
             "role": "user", "content": user_message, "timestamp": now,
         })
         storage.append_chat_message(username, notebook_id, {
-            "role": "assistant", "content": answer, "chunks": cited_chunks, "timestamp": now,
+            "role": "assistant",
+            "content": answer,
+            "chunks": cited_chunks,
+            "citations": citations,
+            "timestamp": now,
         })
 
-        return {"answer": answer, "chunks": cited_chunks}
+        return {"answer": answer, "chunks": cited_chunks, "citations": citations}
 
     except Exception as e:
         return {"status": "error", "message": f"Chat error: {e}"}

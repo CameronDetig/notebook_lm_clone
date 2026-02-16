@@ -21,7 +21,7 @@ Actions Secrets (for deployment).
 2. **MUST** deploy to Hugging Face Spaces automatically on push/merge to
    `main`.
 3. **MUST** use GitHub Actions for the CI/CD pipeline.
-4. **MUST** store runtime API keys (Groq, ElevenLabs) as HF Space Secrets.
+4. **MUST** store runtime API keys (Groq, OpenAI) as HF Space Secrets.
 5. **MUST** store deployment credentials (HF token) as GitHub Actions
    Secrets.
 6. **MUST NOT** commit API keys, tokens, or secrets to the repository.
@@ -102,7 +102,7 @@ Alternative deploy approach (direct git push):
 | Secret             | Where Stored          | Purpose                     |
 | ------------------ | --------------------- | --------------------------- |
 | `GROQ_API_KEY`     | HF Space Secrets      | LLM API access              |
-| `ELEVENLABS_API_KEY`| HF Space Secrets     | TTS API access              |
+| `OPENAI_API_KEY`    | HF Space Secrets     | TTS API access              |
 | `HF_TOKEN`         | GitHub Actions Secrets| Deploy push to HF Space     |
 
 ### `.gitignore`
@@ -129,7 +129,6 @@ python-pptx
 trafilatura
 beautifulsoup4
 requests
-elevenlabs
 ```
 
 Pin exact patch versions before first deploy.
@@ -153,7 +152,7 @@ Runtime configuration:
 - Python version: **3.11**
 - Gradio SDK version: **5.x**
 - Persistent storage: enabled (provides `/data` mount)
-- Secrets: `GROQ_API_KEY`, `ELEVENLABS_API_KEY`
+- Secrets: `GROQ_API_KEY`, `OPENAI_API_KEY`
 
 ## Data Model
 
@@ -169,7 +168,7 @@ No programmatic API — this spec defines the deployment pipeline.
 - GitHub repository access.
 - Hugging Face Space with persistent storage enabled.
 - GitHub Actions Secrets: `HF_TOKEN`.
-- HF Space Secrets: `GROQ_API_KEY`, `ELEVENLABS_API_KEY`.
+- HF Space Secrets: `GROQ_API_KEY`, `OPENAI_API_KEY`.
 
 ## Acceptance Criteria
 
@@ -177,7 +176,7 @@ No programmatic API — this spec defines the deployment pipeline.
 - [x] Pushing to `main` triggers the GitHub Actions workflow.
 - [ ] The workflow successfully deploys the app to the HF Space.
 - [ ] The deployed app starts without errors.
-- [x] Runtime secrets (`GROQ_API_KEY`, `ELEVENLABS_API_KEY`) are available
+- [x] Runtime secrets (`GROQ_API_KEY`, `OPENAI_API_KEY`) are available
       to the app via environment variables.
 - [x] No secrets are committed to the repository.
 - [x] `requirements.txt` lists all dependencies with pinned versions.
